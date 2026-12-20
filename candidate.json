@@ -1,0 +1,139 @@
+{
+  "problem": "PC-014712",
+  "problem_number": 14712,
+  "title": "Non-double-counting energy-budget bounds, exact discrete closure analysis, literature audit, and 8,192-row replay for hot accretion-flow heating (partial result)",
+  "claim_type": "partial_result",
+  "which_open_part": "Establishes (1) Theorem 1: exact shearing-box Vlasov-Maxwell energy balance, compressible/non-ideal overlap defect Delta_ov, sharp double-counting distortion bound |f_e^dbl - f_e| <= w_dbl/(1+w_dbl) < w_dbl, disjoint-reservoir envelopes showing majority-species ambiguity at T_e/T_i = 1, b = 1 (f_e in [0.304093, 0.522373]), literature-anchored active-feedback polytope (f_e_min in [0.0922746, 0.0922747], f_e_max in [0.602800, 0.602801]), and exact counterexample confirming the A_xy sign typo after Eq. (6) of Gorbunov et al. (2025, arXiv:2410.02872v2); (2) Theorem 2: exact backward-Euler free-energy and positive numerical-dissipation identity (0.495%-0.499% of work for ions, 0.5205% for electrons), linearized-vs-full CGL coefficient (3p - Delta p), and bi-Maxwellian entropy correction factor g(x) = 1/((1-2x/3)(1+x/3)) >= 8/9 (exact minimum at x = -3/4); (3) Theorem 3: exact rational discrete-time VAR(1) Lyapunov covariance solution (v_ss = 27/133, E[vis] = 25497/5320, Cov(s_{i+1}, x_{i+1}) = v_sx), Esscher-tilted closed-form reconnection_reservoir expectation (E[Qmag(b=0)] in [0.854013750, 0.854013751], excess kurtosis in [530.9468, 530.9469]), and exact Gaussian probabilities for formal p_perp <= 0 firehose-ceiling and omitted mirror-threshold crossovers; (4) Theorem 4: exact closed-form clamped-limit anisotropy work (using Cov(x_{i+1}, d_i) = +(dt/2) Var(d_i) = -Cov(x_i, d_i) > 0) with Jensen factors (J(1) in [2.063184, 2.063185] vs. J(0.40) in [1.122861, 1.122862]), strictly positive tau->0+ floor [0.7235710, 0.7235711], certified bisection crossing tau_star_disc in [0.10921405, 0.10921406] (shifted ~4x by finite-nu lag and nu=155 saturation), quantitative comparison against Sharma et al. (2007), Kawazura et al. (2019, 2020, 2022), and Gorbunov et al. (2025), and verification of the Eq. (14) citation mismatch in arXiv:2110.12434v2 Sec. 5; and (5) Theorem 5: full SHA-256 and CRN-invariance audit of 8,192 synthetic rows (data/results_0..3.json.gz) plus pure-Python MT19937-64 + libstdc++ Marsaglia-polar replay of 4 representative/extremal realizations (max_rel_err = 4.73e-09, max |resid| = 3.60e-13, documenting 317 p_par,i <= 0 steps at rep=419, a=0). Does NOT perform global 3D GRMHD or fully kinetic PIC MRI simulations at astrophysical scale separation or resolve the physical value of Q_i/Q_e in M87* or Sgr A*.",
+  "distinct_from": [
+    "PC-14713 (#3976): deterministic periodic pumping with frozen pressures and identical pointwise stress-limit ratios.",
+    "PC-755 (#565): general weakly collisional plasma turbulence heating ratio without black-hole MRI overlap accounting or PC-014712 closure audit."
+  ],
+  "main_results": {
+    "theorem1_budget_and_envelopes": {
+      "stress_sign_erratum_verified": true,
+      "case0_fe_range": "[0.426159, 0.635647]",
+      "case1_fe_range": "[0.326559, 0.487087]",
+      "case5_fe_range": "[0.304093, 0.522373]",
+      "case5_Qi_Qe_range": "[0.914343, 2.28847]",
+      "case5_majority_ambiguous": true,
+      "lit_polytope_fe_min": "[0.0922746, 0.0922747]",
+      "lit_polytope_fe_max": "[0.602800, 0.602801]"
+    },
+    "theorem2_dissipation_and_entropy": {
+      "g_min_exact": "8/9",
+      "g_argmin_exact": "-3/4",
+      "g_at_x_minus_2.4649813": "[2.121301, 2.121302]",
+      "g_at_x_minus_2.8017496": "[5.276589, 5.276590]"
+    },
+    "theorem3_var1_and_reservoirs": {
+      "v_ss_exact": "27/133",
+      "v_xx": "[0.362125372, 0.362125373]",
+      "v_dd": "[0.145358175, 0.145358176]",
+      "cov_xd": "[-0.000363395440, -0.000363395439]",
+      "cov_xip1_d": "[0.000363395439, 0.000363395440]",
+      "E_vis_exact": "25497/5320",
+      "E_vis": "[4.79266917, 4.79266918]",
+      "mu_tilt": "[0.390425634, 0.390425635]",
+      "E_Qmag_b0": "[0.854013750, 0.854013751]",
+      "E_Qmag_b1": "[3.41605500, 3.41605501]",
+      "mag_CV": "[1.804641, 1.804642]",
+      "mag_skew": "[11.29115, 11.29116]",
+      "mag_excess_kurt": "[530.9468, 530.9469]",
+      "z_vis": -0.805,
+      "z_Qmag_b0": 0.8567,
+      "P_unphys_a0": "[0.00229131, 0.00229132]",
+      "mirror_beta_c_7": "[96.93394, 96.93395]",
+      "mirror_P_7_a3": "[0.924508, 0.924509]",
+      "mirror_beta_c_1": "[3.784244, 3.784245]"
+    },
+    "theorem4_clamped_and_literature": {
+      "jensen_ion_0.40": "[1.122861, 1.122862]",
+      "jensen_elec_0.52": "[1.216329, 1.216330]",
+      "jensen_fh_1.0": "[2.063184, 2.063185]",
+      "We_clamp": "[10.700083, 10.700084]",
+      "clamped_floor_tau0": "[0.7235710, 0.7235711]",
+      "tau_star_disc": "[0.10921405, 0.10921406]",
+      "Te_Ti_star_disc": "[9.156330, 9.156331]",
+      "tau_star_cont": "[0.10914109, 0.10914110]",
+      "G25_sim_point": "[1.84105, 1.84106]",
+      "empirical_scaling_exps": [0.5536, 0.5795, 0.632]
+    },
+    "theorem5_archive_and_replay": {
+      "tasks": 4,
+      "rows_verified": 8192,
+      "max_qmag_ratio_err": 1.9886878810382314e-08,
+      "max_replay_rel_err": 4.726963829379601e-09,
+      "max_dissipation_resid": 3.5973307666026244e-13,
+      "rep419_neg_ppar_steps": 317,
+      "rep419_thr_unph_steps": 2686
+    }
+  },
+  "honest_limits": [
+    "No global 3D GRMHD or shearing-box fully kinetic PIC / hybrid-kinetic MRI simulations at astrophysical scale separation are performed.",
+    "No coupled two-temperature electron thermodynamics, relativistic equation of state, nonthermal particle acceleration, or radiative cooling are simulated.",
+    "The audited 8,192-row benchmark uses a synthetic exogenous Gaussian (strain, log B) process with zero back-reaction from pressure anisotropy, decoupled proxy reservoirs, frozen pressures, omitted mirror and oblique-firehose thresholds, and an artificial nu = 155 ceiling.",
+    "Common-random-number seeding ties all 8 cases to identical magnetic-field paths; empirical statistics are paired rather than independent.",
+    "Evaluating Gorbunov et al. (2025) Eq. (8) with nonrelativistic rho_i/rho_e at beta_e = 100 extrapolates outside its simulated semirelativistic regime."
+  ],
+  "verification": {
+    "script": "verify.sh",
+    "output": "check_output.txt",
+    "precision": "FLINT arb 120 decimal digits with exact arf.man_exp() integer floor/ceiling outward decimal rounding, exact Fraction arithmetic, 8,192-row SHA-256 and CRN audit, and pure-Python MT19937-64 replay of 4 realizations",
+    "data_archives": [
+      {
+        "path": "data/results_0.json.gz",
+        "gz_sha256": "a596eae62d09e7a38dcc7603b9343a369830a8b525e5d3fbce69b90132efba0e",
+        "raw_sha256": "2a3e311c967e4f0cd3403bb8ea8113e9a0ddb1f4ea4ca5e2923dfab3c83dca50"
+      },
+      {
+        "path": "data/results_1.json.gz",
+        "gz_sha256": "f9f96b04aeb3246c50c1466d993cc6ff03d91ca68b753bbb4417ff5d3e4b4efc",
+        "raw_sha256": "40249382a52a34a24f262648923a6eeed9a6feb5f4b12d44ebfc4f08160b4ef1"
+      },
+      {
+        "path": "data/results_2.json.gz",
+        "gz_sha256": "828f76377f049b64213c9111bc7db83e8f30542d79dc6a404c41809244494397",
+        "raw_sha256": "539d2002a04cf2e5ca56b2d4b586c57e225fd7954edb48108b82456eb74dc5ab"
+      },
+      {
+        "path": "data/results_3.json.gz",
+        "gz_sha256": "24aef5af27426b1e57497a4ec80f6f9ceefe1ae7953359a45debe5890f0b2180",
+        "raw_sha256": "debd36da2d8d5393c4e8c1d364e8d46f4cc4203812b9bf9b020af36731dd96f0"
+      }
+    ]
+  },
+  "references": [
+    "https://doi.org/10.1007/s11214-026-01341-3",
+    "https://doi.org/10.1017/s0022377822000460",
+    "https://arxiv.org/abs/2110.12434",
+    "https://doi.org/10.1103/PhysRevX.13.021014",
+    "https://arxiv.org/abs/2207.05189",
+    "https://doi.org/10.3847/2041-8213/adbca4",
+    "https://arxiv.org/abs/2410.02872",
+    "https://doi.org/10.1017/s0022377823000727",
+    "https://arxiv.org/abs/2303.00468",
+    "https://doi.org/10.1093/mnras/sty791",
+    "https://arxiv.org/abs/1803.08757",
+    "https://doi.org/10.1093/mnras/stz1111",
+    "https://arxiv.org/abs/1901.04504",
+    "https://doi.org/10.1073/pnas.1812491116",
+    "https://arxiv.org/abs/1807.07702",
+    "https://doi.org/10.1103/PhysRevX.10.041050",
+    "https://arxiv.org/abs/2004.04922",
+    "https://doi.org/10.1086/520800",
+    "https://arxiv.org/abs/astro-ph/0703572"
+  ],
+  "files": [
+    "README.md",
+    "proof.md",
+    "verify.py",
+    "verify.sh",
+    "check_output.txt",
+    "log.md",
+    "candidate.json",
+    "data/results_0.json.gz",
+    "data/results_1.json.gz",
+    "data/results_2.json.gz",
+    "data/results_3.json.gz"
+  ]
+}
