@@ -5,11 +5,12 @@
   data/results_3.json.gz: 2048 rows, gz/raw SHA-256 OK, failed=0
   CRN exact invariance across 8192 rows: VERIFIED (max |Qmag(b=1)/Qmag(b=0)-4| = 1.99e-08)
 === Theorem 1: Shearing-Box Balance, Overlap, Double-Counting & Conditional Envelopes ===
-  Exact EM + kinetic balance (incl. E_xy, E.J cancel, gamma^-1): [VERIFIED]
+  Exact 2D KSB-SC EM + kinetic balance (incl. E_xy, E.J cancel, gamma^-1): [VERIFIED]
+  3D KSB-OA uniform neutral state counterexample (LHS=0 != s*Omega*E_xy): [VERIFIED]
   Stress sign check: M_xy=1/2, A_xy_true=1/2 (>0), A_xy_typo=-1/2 (<0) [VERIFIED]
   Shear power match: Delta_p*(bb:grad v_s) = s*Omega*A_xy_true = 3/4 [VERIFIED]
   Agyrotropic stress & contraction: -P:grad u incl. -Pi^ag:grad u [VERIFIED]
-  Exact 2nd peculiar moment (no D_kin) & vanishing-avg overlap defect [VERIFIED]
+  Exact 2nd peculiar moment (no D_kin) & vanishing-avg gyrotropic work diff [VERIFIED]
   Double-counting bounds: subset w(1-w)/(1+w) max [0.1715728, 0.1715729] at w*=[0.4142135, 0.4142136]; indep w/(1+w) [VERIFIED]
   Conditional disjoint-reservoir proxy envelopes (f_e,r, f_e,c in [0,1]) at dataset sample means:
     case 0 (a=0, b=0): f_e in [0.426159, 0.635647], Q_i/Q_e in [0.573200, 1.34654], majority_ambig=True
@@ -42,8 +43,8 @@
   P(2*mag >= 3*p) [i_a1_p1] in [0.0000891905, 0.0000891906]
   P(2*mag >= 3*p) [i_a2_p3] in [0.00000157617, 0.00000157618]
   P(2*mag >= 3*p) [i_a3_p9] in [0.0000000124868, 0.0000000124869]
-  Mirror crossover (7_over_betai): beta_c in [96.93394, 96.93395], P(a=0..3) = ['[0.0963919, 0.0963920]', '[0.348428, 0.348429]', '[0.699600, 0.699601]', '[0.924508, 0.924509]']
-  Mirror crossover (1_over_betai): beta_c in [3.784244, 3.784245], P(a=0..3) = ['[0.918087, 0.918088]', '[0.989420, 0.989421]', '[0.999354, 0.999355]', '[0.999981, 0.999982]']
+  Wall-vs-mirror-proxy ordering (7_over_betai < wall): beta_c in [96.93394, 96.93395], P(a=0..3) = ['[0.0963919, 0.0963920]', '[0.348428, 0.348429]', '[0.699600, 0.699601]', '[0.924508, 0.924509]']
+  Wall-vs-mirror-proxy ordering (1_over_betai < wall): beta_c in [3.784244, 3.784245], P(a=0..3) = ['[0.918087, 0.918088]', '[0.989420, 0.989421]', '[0.999354, 0.999355]', '[0.999981, 0.999982]']
 
 === Theorem 4: Clamped Anisotropy Work & Literature Comparison ===
   Jensen factors exp(2*alpha^2*v_xx): ion(0.40)=[1.122861, 1.122862], elec(0.52)=[1.216329, 1.216330], FH(1.0)=[2.063184, 2.063185]
@@ -55,13 +56,17 @@
   a=1 (Ti/Te=1): Wi_clamp=[18.910993, 18.910994] Qi/Qe_clamp=[1.767368, 1.767369] obs_H=1.57066 K19=[32.9087, 32.9088] K22=[34.9087, 34.9088] Sh07_thr=[4.26702, 4.26703]
   a=2 (Ti/Te=3): Wi_clamp=[29.333446, 29.333447] Qi/Qe_clamp=[2.741422, 2.741423] obs_H=2.96885 K19=[34.4966, 34.4967] K22=[36.4966, 36.4967] Sh07_thr=[7.80802, 7.80803]
   a=3 (Ti/Te=9): Wi_clamp=[49.481943, 49.481944] Qi/Qe_clamp=[4.624444, 4.624445] obs_H=5.94460 K19=[34.8882, 34.8883] K22=[36.8882, 36.8883] Sh07_thr=[14.2875, 14.2876]
-  Gorbunov et al. (2025) Eq. (8) at rho_i/rho_e=3.3, beta_i=10: [1.84105, 1.84106]
+  Gorbunov et al. (2025) Eq. (8) total energization ratio at rho_i/rho_e=3.3, beta_i=10: [1.84105, 1.84106]
   Empirical log_3 ratios of (Q_i/Q_e)_H: [0.5536, 0.5795, 0.632] (positive-threshold asymp = 0.6)
 
 === Theorem 5: Pure-Python MT19937-64 Replay of Extremal Realizations ===
   rep=  0 (baseline             ): max_rel=4.73e-09, |resid_e|=6.98e-14, dF_e=-0.000742, Dnum_e=0.055479, neg_pp_i=0, thr_unph_i=0
+         a=0 mirror diagnostics: ord7=11.95%, ord1=91.73% | evolved exc7=6.18%, exc1=43.87%, G25_press=46.42% (p_par,p_perp>0)
   rep=198 (min_We_minus_He      ): max_rel=3.52e-09, |resid_e|=1.67e-13, dF_e=-0.098483, Dnum_e=0.068598, neg_pp_i=0, thr_unph_i=2055
+         a=0 mirror diagnostics: ord7=7.05%, ord1=87.53% | evolved exc7=4.07%, exc1=41.65%, G25_press=44.70% (p_par,p_perp>0)
   rep=419 (max_Qmag_and_neg_ppar): max_rel=3.03e-09, |resid_e|=1.93e-13, dF_e=+0.000115, Dnum_e=0.072315, neg_pp_i=317, thr_unph_i=2686
+         a=0 mirror diagnostics: ord7=8.27%, ord1=88.85% | evolved exc7=4.41%, exc1=40.73%, G25_press=43.55% (p_par,p_perp>0)
   rep=593 (max_We_minus_He      ): max_rel=7.27e-10, |resid_e|=7.68e-15, dF_e=+0.120119, Dnum_e=0.050444, neg_pp_i=0, thr_unph_i=251
+         a=0 mirror diagnostics: ord7=14.23%, ord1=96.63% | evolved exc7=7.52%, exc1=47.21%, G25_press=48.96% (p_par,p_perp>0)
 
 SUMMARY_JSON {"max_qmag_ratio_err": 1.9886878810382314e-08, "precision_dps": 120, "problem": "PC-014712", "rows_verified": 8192, "status": "PASS", "theorem1_case5_majority_ambiguous": true, "theorem1_lit_polytope_fe_max": "[0.602800, 0.602801]", "theorem1_lit_polytope_fe_min": "[0.0922746, 0.0922747]", "theorem1_subset_dbl_max": "[0.1715728, 0.1715729]", "theorem2_g_min": "8/9", "theorem3_E_Qmag_b0": "[0.854013750, 0.854013751]", "theorem3_E_vis": "[4.79266917, 4.79266918]", "theorem3_v_ss": "27/133", "theorem3_z_Qmag_b0": 0.8567, "theorem3_z_vis": -0.805, "theorem4_We_clamp": "[10.700083, 10.700084]", "theorem4_clamped_floor_tau0": "[0.7235710, 0.7235711]", "theorem4_tau_star_cont": "[0.10914109, 0.10914110]", "theorem4_tau_star_disc": "[0.10921405, 0.10921406]", "theorem5_max_dissipation_resid": 3.5973307666026244e-13, "theorem5_max_replay_rel_err": 4.726963829379601e-09, "theorem5_rep419_neg_ppar_steps": 317}

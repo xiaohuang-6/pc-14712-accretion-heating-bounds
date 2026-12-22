@@ -2,15 +2,18 @@
 """Independent verifier for PC-014712 (partial result).
 
 Verifies:
-  1. Theorem 1: Exact 2D shearing-coordinate EM + full kinetic particle stress
-     balance (Bacchini et al. 2022, Appendix C) including electric shear stress
-     E_xy = -E_x E_y / (4 pi) and agyrotropic/relativistic kinetic stress, its
+  1. Theorem 1: Exact 2D shearing-coordinate (KSB-SC) EM + full kinetic
+     particle stress balance (Bacchini et al. 2022, Appendix C) including
+     electric shear stress E_xy = -E_x E_y / (4 pi) and agyrotropic/relativistic
+     kinetic stress, uniform neutral counterexample confirming non-applicability
+     verbatim to 3D KSB-OA (Gorbunov et al. 2025, Eqs. (1)-(3)), its
      magnetic-stress/gyrotropic reduction, anisotropic stress sign check
      (Gorbunov et al. 2025, Eq. (6) text), exact un-filtered second peculiar
-     moment (no D_kin term), overlap identity allowing vanishing box-averaged
-     Delta_ov, sharp double-counting bounds for both a once-duplicated subset
-     (w(1-w)/(1+w), max 3 - 2*sqrt(2) at w = sqrt(2) - 1) and independently
-     added contamination (w/(1+w)), and conditional proxy-model envelopes.
+     moment (no D_kin term), signed difference Delta_ov between gyrotropic work
+     diagnostics (allowing vanishing box average), sharp double-counting bounds
+     for both a once-duplicated subset (w(1-w)/(1+w), max 3 - 2*sqrt(2) at
+     w = sqrt(2) - 1) and independently added contamination (w/(1+w)), and
+     conditional proxy-model envelopes.
   2. Theorem 2: Exact backward-Euler free-energy & numerical-dissipation
      identity, linearized-vs-full CGL coefficient, and bi-Maxwellian entropy
      correction factor g(x) = 1 / ((1 - 2x/3)(1 + x/3)) with exact global
@@ -19,8 +22,8 @@ Verifies:
      solution for the synthetic (strain, log B) Markov chain, continuous-time
      OU limit & exact discretization bias, closed-form Esscher-tilted
      reservoir expectations, heavy-tail lognormal moments, and exact Gaussian
-     probabilities for formal p_perp <= 0 firehose-ceiling and mirror-threshold
-     crossovers.
+     probabilities for formal p_perp <= 0 firehose-ceiling and
+     wall-vs-mirror-proxy ordering events (not physical mirror rates).
   4. Theorem 4: Exact closed-form clamped-limit anisotropy work, Jensen
      enhancement factors, strict monotonicity & positive tau -> 0+ floor of
      (Q_i/Q_e)_clamp, certified bisection enclosure of the unique crossing
@@ -261,7 +264,25 @@ def theorem1_check(case_means: dict[int, dict[str, float]]) -> dict:
     assert d_mag_dt + d_elec_dt + d_kin_i_dt + d_kin_e_dt != s_omega * (m_xy_sym + pi_kin_xy)
     # Confirm relativistic gamma^-1 factor changes Pi_xy^kin relative to naive m u_x u_y.
     assert pi_kin_xy != m_i * ux_i * uy_i + m_e * ux_e * uy_e
-    print("  Exact EM + kinetic balance (incl. E_xy, E.J cancel, gamma^-1): [VERIFIED]")
+    # Uniform neutral counterexample under 3D KSB-OA (Gorbunov et al. 2025, Eqs. (1)-(3)):
+    # B = (0, B_y, B_z) uniform (B_x = 0 => curl(v_s x B) = 0), E = (E_x, E_y, 0) uniform
+    # with E_x E_y != 0, rho = 0, J = 0, vacuum n_s = 0 (or static u_s = 0 at t = 0).
+    # Eqs. (1)-(3) give dB/dt = 0, dE/dt = 0, dgamma/dt = 0 (LHS = 0), while the KSB-SC
+    # RHS equals s*Omega_0*E_xy = -s*Omega_0*E_x*E_y/(4 pi) != 0.
+    B_oa = (Fraction(0), By, Bz)
+    E_oa = (Ex, Ey, Fraction(0))
+    # curl(v_s x B) for v_s = -s*Omega_0*x e_y and uniform B is (0, -s*Omega_0*B_x, 0).
+    curl_vs_x_B_oa = (Fraction(0), -s_omega * B_oa[0], Fraction(0))
+    assert curl_vs_x_B_oa == (Fraction(0), Fraction(0), Fraction(0))
+    d_mag_oa = Fraction(0)
+    d_elec_oa = Fraction(0)
+    d_kin_oa = Fraction(0)
+    e_xy_oa = -inv_4pi * E_oa[0] * E_oa[1]
+    assert d_mag_oa + d_elec_oa + d_kin_oa == 0
+    assert s_omega * e_xy_oa != 0
+    assert d_mag_oa + d_elec_oa + d_kin_oa != s_omega * e_xy_oa
+    print("  Exact 2D KSB-SC EM + kinetic balance (incl. E_xy, E.J cancel, gamma^-1): [VERIFIED]")
+    print("  3D KSB-OA uniform neutral state counterexample (LHS=0 != s*Omega*E_xy): [VERIFIED]")
 
     # Concrete rational counterexample proving sign typo in Gorbunov et al. (2025),
     # arXiv:2410.02872v2, text below Eq. (6), for the gyrotropic anisotropic stress A_xy:
@@ -373,10 +394,11 @@ def theorem1_check(case_means: dict[int, dict[str, float]]) -> dict:
     assert e_mom2 == 0 and b_mom2 == 0 and cor_mom2 == 0
     assert shear_mom2 == s_omega * P_xy_disc
 
-    # Overlap identity & two-cell vanishing box-average check:
+    # Signed difference Delta_ov between box-averaged gyrotropic work diagnostics
+    # (no derived link to shared irreversible heating) & two-cell vanishing check:
     curl_R_par = Fraction(2, 9)
     dlnB_dt = bb_grad_u_s - div_u_s - curl_R_par
-    assert bb_grad_u_s - div_u_s / 3 == dlnB_dt + Fraction(2, 3) * div_u_s + curl_R_par
+    assert (bb_grad_u_s - div_u_s / 3) - dlnB_dt == Fraction(2, 3) * div_u_s + curl_R_par
     # Pointwise integrand nonzero in both cells (+4/9 and -4/9), box average == 0 exactly.
     cell_dp = (Fraction(2, 1), Fraction(-2, 1))
     cell_term = (Fraction(2, 3) * Fraction(1, 3), Fraction(2, 3) * Fraction(1, 3))
@@ -387,7 +409,7 @@ def theorem1_check(case_means: dict[int, dict[str, float]]) -> dict:
     print("  Stress sign check: M_xy=1/2, A_xy_true=1/2 (>0), A_xy_typo=-1/2 (<0) [VERIFIED]")
     print("  Shear power match: Delta_p*(bb:grad v_s) = s*Omega*A_xy_true = 3/4 [VERIFIED]")
     print("  Agyrotropic stress & contraction: -P:grad u incl. -Pi^ag:grad u [VERIFIED]")
-    print("  Exact 2nd peculiar moment (no D_kin) & vanishing-avg overlap defect [VERIFIED]")
+    print("  Exact 2nd peculiar moment (no D_kin) & vanishing-avg gyrotropic work diff [VERIFIED]")
 
     # 3. Sharp double-counting distortion bounds:
     # (a) Once-duplicated subset of weight 0 <= w <= 1:
@@ -486,9 +508,10 @@ def theorem1_check(case_means: dict[int, dict[str, float]]) -> dict:
 
     # Conditional literature-anchored active-feedback proxy polytope (w_a in [0.20, 0.55],
     # w_r in [0, 0.25], w_c = 1 - w_a - w_r >= 0.20; f_e,a = mean share at a=1 ~ 0.389005;
-    # f_e,c in [1/38, 1/2] conservatively brackets Kawazura et al. (2022) at a=1
-    # (1/(1+34.91) ~ 0.02785, as well as a=3's 1/(1+36.89) ~ 0.02639) and
-    # Gorbunov et al. (2025) Eq. (8) (1/(1+1.841) ~ 0.352); f_e,r in [0, 1].
+    # cascade-share proxy f_e,c in [1/38, 1/2] heuristically spans Kawazura et al. (2022)
+    # at a=1 (1/(1+34.91) ~ 0.02785, as well as a=3's 1/(1+36.89) ~ 0.02639) up to the
+    # Gorbunov et al. (2025) Eq. (8) TOTAL species energization ratio (1/(1+1.841) ~ 0.352,
+    # NOT a cascade-only heating ratio); f_e,r in [0, 1].
     wa_lo, wa_hi = Fraction(1, 5), Fraction(11, 20)
     wr_lo, wr_hi = Fraction(0), Fraction(1, 4)
     fe_a = Fraction(str(case_means[1]["electron_relax_loss"])) / (
@@ -717,7 +740,8 @@ def theorem3_check(case_means: dict[int, dict[str, float]], case_ses: dict[int, 
         p_unphys[label] = ps
         print(f"  P(2*mag >= 3*p) [{label}] in {ps}")
 
-    # Mirror-instability crossover probabilities: beta_i > (C/0.45)^(5/3)
+    # Ordering probabilities: P(isotropic mirror proxy < positive model wall 0.45*beta_i^-0.4)
+    # i.e. beta_i > (C/0.45)^(5/3). NOT evolved-anisotropy exceedance or physical mirror rates!
     mirror = {}
     for cname, c_val in (("7_over_betai", Fraction(7)), ("1_over_betai", Fraction(1))):
         bc = (arb_from_frac(c_val) / arb_from_frac(Fraction(9, 20))) ** arb_from_frac(Fraction(5, 3))
@@ -729,7 +753,7 @@ def theorem3_check(case_means: dict[int, dict[str, float]], case_ses: dict[int, 
             pr = std_norm_cdf((xc - mx) / sig_x)
             prs, _, _ = fmt_outward_interval(pr, 6)
             mirror[f"P_{cname}_a{a_idx}"] = prs
-        print(f"  Mirror crossover ({cname}): beta_c in {bc_s}, P(a=0..3) = {[mirror[f'P_{cname}_a{a}'] for a in range(4)]}")
+        print(f"  Wall-vs-mirror-proxy ordering ({cname} < wall): beta_c in {bc_s}, P(a=0..3) = {[mirror[f'P_{cname}_a{a}'] for a in range(4)]}")
 
     return {
         "v_ss_exact": "27/133",
@@ -889,10 +913,10 @@ def theorem4_check(case_means: dict[int, dict[str, float]]) -> dict:
             f"K19={entry['K19']} K22={entry['K22']} Sh07_thr={entry['Sh07_thr']}"
         )
 
-    # Gorbunov et al. (2025) benchmark point: rho_i/rho_e ~ 3.3, beta_i ~ 10
+    # Gorbunov et al. (2025) Eq. (8) total species energization ratio at rho_i/rho_e ~ 3.3, beta_i ~ 10
     g25_sim = arb("1.3") * (arb("3.3") ** (arb(1) / arb(3))) * (-arb(1) / arb(20)).exp()
     g25_sim_s, _, _ = fmt_outward_interval(g25_sim, 6)
-    print(f"  Gorbunov et al. (2025) Eq. (8) at rho_i/rho_e=3.3, beta_i=10: {g25_sim_s}")
+    print(f"  Gorbunov et al. (2025) Eq. (8) total energization ratio at rho_i/rho_e=3.3, beta_i=10: {g25_sim_s}")
 
     # Verify monotonicity of Q_i/Q_e in tau empirically and clamped
     assert case_means[0]["ion_relax_loss"] / case_means[0]["electron_relax_loss"] < 1.0
@@ -1002,6 +1026,7 @@ def replay_realization(rep: int, a_idx: int) -> dict:
     d0_start = d1_start = 0.0
     strain = logB = qmag = vis = 0.0
     neg_pp0 = neg_pp1 = neg_pt0 = neg_pt1 = thr_unph0 = thr_unph1 = nucap0 = nucap1 = 0
+    ord7_i = ord1_i = exc7_iso_i = exc1_iso_i = exc_phys_i = 0
     max_x1 = -1e9
     min_x1 = 1e9
     sq = math.sqrt(2.0 * dt) * 0.45
@@ -1071,6 +1096,21 @@ def replay_realization(rep: int, a_idx: int) -> dict:
                 thr_unph1 += 1
             if tgt1 >= 155.0:
                 nucap1 += 1
+            bi = p1 / mag
+            wall_i = 0.45 * (bi ** -0.4)
+            if 7.0 / bi < wall_i:
+                ord7_i += 1
+            if 1.0 / bi < wall_i:
+                ord1_i += 1
+            if x1 > 7.0 / bi:
+                exc7_iso_i += 1
+            if x1 > 1.0 / bi:
+                exc1_iso_i += 1
+            pp_i = p1 + d1 / 3.0
+            p_par_i = p1 - 2.0 * d1 / 3.0
+            if pp_i > 0.0 and p_par_i > 0.0:
+                if pp_i / p_par_i > 0.5 * (1.0 + math.sqrt(1.0 + 4.0 * mag / p_par_i)):
+                    exc_phys_i += 1
 
             imp = abs(strain) - 0.7
             if imp > 0.0:
@@ -1107,6 +1147,12 @@ def replay_realization(rep: int, a_idx: int) -> dict:
         "nucap_i": nucap1,
         "min_x_i": min_x1,
         "max_x_i": max_x1,
+        "ord7_frac_i": ord7_i / (n - n0),
+        "ord1_frac_i": ord1_i / (n - n0),
+        "exc7_iso_frac_i": exc7_iso_i / (n - n0),
+        "exc1_iso_frac_i": exc1_iso_i / (n - n0),
+        "exc_phys_frac_i": exc_phys_i / (n - n0),
+        "exc_phys_steps_i": exc_phys_i,
     }
 
 
@@ -1250,11 +1296,25 @@ def theorem5_replay_check(by_c: dict[int, dict[int, dict]]) -> dict:
             "nucap_e": got["nucap_e"],
             "min_x_i": round(got["min_x_i"], 7),
             "max_x_i": round(got["max_x_i"], 7),
+            "ord7_frac_i": got["ord7_frac_i"],
+            "ord1_frac_i": got["ord1_frac_i"],
+            "exc7_iso_frac_i": got["exc7_iso_frac_i"],
+            "exc1_iso_frac_i": got["exc1_iso_frac_i"],
+            "exc_phys_frac_i": got["exc_phys_frac_i"],
+            "exc_phys_steps_i": got["exc_phys_steps_i"],
         }
+        assert got["exc7_iso_frac_i"] < got["ord7_frac_i"]
+        assert got["exc1_iso_frac_i"] < got["ord1_frac_i"]
+        assert got["exc_phys_steps_i"] + got["neg_pp_i"] <= 150000
         print(
             f"  rep={rep:3d} ({tag:21s}): max_rel={rep_rel:.2e}, "
             f"|resid_e|={abs(got['resid_e']):.2e}, dF_e={got['dF_e']:+.6f}, "
             f"Dnum_e={got['Dnum_e']:.6f}, neg_pp_i={got['neg_pp_i']}, thr_unph_i={got['thr_unph_i']}"
+        )
+        print(
+            f"         a=0 mirror diagnostics: ord7={100*got['ord7_frac_i']:.2f}%, ord1={100*got['ord1_frac_i']:.2f}% | "
+            f"evolved exc7={100*got['exc7_iso_frac_i']:.2f}%, exc1={100*got['exc1_iso_frac_i']:.2f}%, "
+            f"G25_press={100*got['exc_phys_frac_i']:.2f}% (p_par,p_perp>0)"
         )
     # Specifically assert the physical-realizability violation discovered at rep=419, a=0
     assert replayed["max_Qmag_and_neg_ppar"]["neg_pp_i"] == 317
