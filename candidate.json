@@ -3,13 +3,17 @@
   "problem_number": 14712,
   "title": "Non-double-counting energy-budget bounds, exact discrete closure analysis, literature audit, and 8,192-row replay for hot accretion-flow heating (partial result)",
   "claim_type": "partial_result",
-  "which_open_part": "Establishes (1) Theorem 1: exact shearing-box Vlasov-Maxwell energy balance, compressible/non-ideal overlap defect Delta_ov, sharp double-counting distortion bound |f_e^dbl - f_e| <= w_dbl/(1+w_dbl) < w_dbl, disjoint-reservoir envelopes showing majority-species ambiguity at T_e/T_i = 1, b = 1 (f_e in [0.304093, 0.522373]), literature-anchored active-feedback polytope (f_e_min in [0.0922746, 0.0922747], f_e_max in [0.602800, 0.602801]), and exact counterexample confirming the A_xy sign typo after Eq. (6) of Gorbunov et al. (2025, arXiv:2410.02872v2); (2) Theorem 2: exact backward-Euler free-energy and positive numerical-dissipation identity (0.495%-0.499% of work for ions, 0.5205% for electrons), linearized-vs-full CGL coefficient (3p - Delta p), and bi-Maxwellian entropy correction factor g(x) = 1/((1-2x/3)(1+x/3)) >= 8/9 (exact minimum at x = -3/4); (3) Theorem 3: exact rational discrete-time VAR(1) Lyapunov covariance solution (v_ss = 27/133, E[vis] = 25497/5320, Cov(s_{i+1}, x_{i+1}) = v_sx), Esscher-tilted closed-form reconnection_reservoir expectation (E[Qmag(b=0)] in [0.854013750, 0.854013751], excess kurtosis in [530.9468, 530.9469]), and exact Gaussian probabilities for formal p_perp <= 0 firehose-ceiling and omitted mirror-threshold crossovers; (4) Theorem 4: exact closed-form clamped-limit anisotropy work (using Cov(x_{i+1}, d_i) = +(dt/2) Var(d_i) = -Cov(x_i, d_i) > 0) with Jensen factors (J(1) in [2.063184, 2.063185] vs. J(0.40) in [1.122861, 1.122862]), strictly positive tau->0+ floor [0.7235710, 0.7235711], certified bisection crossing tau_star_disc in [0.10921405, 0.10921406] (shifted ~4x by finite-nu lag and nu=155 saturation), quantitative comparison against Sharma et al. (2007), Kawazura et al. (2019, 2020, 2022), and Gorbunov et al. (2025), and verification of the Eq. (14) citation mismatch in arXiv:2110.12434v2 Sec. 5; and (5) Theorem 5: full SHA-256 and CRN-invariance audit of 8,192 synthetic rows (data/results_0..3.json.gz) plus pure-Python MT19937-64 + libstdc++ Marsaglia-polar replay of 4 representative/extremal realizations (max_rel_err = 4.73e-09, max |resid| = 3.60e-13, documenting 317 p_par,i <= 0 steps at rep=419, a=0). Does NOT perform global 3D GRMHD or fully kinetic PIC MRI simulations at astrophysical scale separation or resolve the physical value of Q_i/Q_e in M87* or Sgr A*.",
+  "which_open_part": "Establishes (1) Theorem 1: exact 2D shearing-coordinate EM + full kinetic particle energy balance (Bacchini et al. 2022, Appendix C, including electric shear stress E_xy = -E_x E_y/(4 pi) and full kinetic stress Pi_s^kin = m_s int (u u / gamma) f_s d^3 u, with its stated nonrelativistic magnetic-stress and gyrotropic reduction to M_xy + A_xy + R_xy), exact un-filtered second peculiar-velocity moment (removing the un-derived D_kin term), box-averaged overlap defect Delta_ov (allowing vanishing by cancellation), sharp double-counting bounds distinguishing a once-duplicated subset (w(1-w)/(1+w), max 3-2*sqrt(2) in [0.1715728, 0.1715729] at w = sqrt(2)-1) from independently added contamination (w_cont/(1+w_cont) < w_cont), conditional proxy-model disjoint-reservoir envelopes (showing majority-species ambiguity at T_e/T_i = 1, b = 1: f_e in [0.304093, 0.522373]), conditional literature-anchored active-feedback proxy polytope (f_e_min in [0.0922746, 0.0922747], f_e_max in [0.602800, 0.602801]), and exact counterexample confirming the A_xy sign typo after Eq. (6) of Gorbunov et al. (2025, arXiv:2410.02872v2); (2) Theorem 2: exact backward-Euler free-energy and positive numerical-dissipation identity (0.495%-0.499% of work for ions, 0.5205% for electrons), linearized-vs-full CGL coefficient (3p - Delta p), and bi-Maxwellian entropy correction factor g(x) = 1/((1-2x/3)(1+x/3)) >= 8/9 (exact minimum at x = -3/4); (3) Theorem 3: exact rational discrete-time VAR(1) Lyapunov covariance solution (v_ss = 27/133, E[vis] = 25497/5320, Cov(s_{i+1}, x_{i+1}) = v_sx), Esscher-tilted closed-form reconnection_reservoir expectation (E[Qmag(b=0)] in [0.854013750, 0.854013751], excess kurtosis in [530.9468, 530.9469]), and exact Gaussian probabilities for formal p_perp <= 0 firehose-ceiling and omitted mirror-threshold crossovers; (4) Theorem 4: exact closed-form clamped-limit anisotropy work (using Cov(x_{i+1}, d_i) = +(dt/2) Var(d_i) = -Cov(x_i, d_i) > 0) with Jensen factors (J(1) in [2.063184, 2.063185] vs. J(0.40) in [1.122861, 1.122862]), strictly positive tau->0+ floor [0.7235710, 0.7235711], certified bisection crossing tau_star_disc in [0.10921405, 0.10921406] (shifted ~4x by finite-nu lag and nu=155 saturation), quantitative comparison against Sharma et al. (2007), Kawazura et al. (2019, 2020, 2022), and Gorbunov et al. (2025), and verification of the Eq. (14) citation mismatch in arXiv:2110.12434v2 Sec. 5; and (5) Theorem 5: full SHA-256 and CRN-invariance audit of 8,192 synthetic rows (data/results_0..3.json.gz) plus pure-Python MT19937-64 + libstdc++ Marsaglia-polar replay of 4 representative/extremal realizations (max_rel_err = 4.73e-09, max |resid| = 3.60e-13, documenting 317 p_par,i <= 0 steps at rep=419, a=0). Does NOT perform global 3D GRMHD or fully kinetic PIC MRI simulations at astrophysical scale separation, track field-to-flow/scale-transfer/internal-energy conversion budgets, or resolve the physical value of Q_i/Q_e in M87* or Sgr A*.",
   "distinct_from": [
     "PC-14713 (#3976): deterministic periodic pumping with frozen pressures and identical pointwise stress-limit ratios.",
     "PC-755 (#565): general weakly collisional plasma turbulence heating ratio without black-hole MRI overlap accounting or PC-014712 closure audit."
   ],
   "main_results": {
     "theorem1_budget_and_envelopes": {
+      "em_kinetic_stress_verified": true,
+      "overlap_cancellation_verified": true,
+      "subset_dbl_max": "[0.1715728, 0.1715729]",
+      "subset_dbl_w_star": "[0.4142135, 0.4142136]",
       "stress_sign_erratum_verified": true,
       "case0_fe_range": "[0.426159, 0.635647]",
       "case1_fe_range": "[0.326559, 0.487087]",
@@ -17,7 +21,8 @@
       "case5_Qi_Qe_range": "[0.914343, 2.28847]",
       "case5_majority_ambiguous": true,
       "lit_polytope_fe_min": "[0.0922746, 0.0922747]",
-      "lit_polytope_fe_max": "[0.602800, 0.602801]"
+      "lit_polytope_fe_max": "[0.602800, 0.602801]",
+      "envelopes_status": "conditional_on_proxy_assumptions"
     },
     "theorem2_dissipation_and_entropy": {
       "g_min_exact": "8/9",
@@ -71,7 +76,7 @@
   "honest_limits": [
     "No global 3D GRMHD or shearing-box fully kinetic PIC / hybrid-kinetic MRI simulations at astrophysical scale separation are performed.",
     "No coupled two-temperature electron thermodynamics, relativistic equation of state, nonthermal particle acceleration, or radiative cooling are simulated.",
-    "The audited 8,192-row benchmark uses a synthetic exogenous Gaussian (strain, log B) process with zero back-reaction from pressure anisotropy, decoupled proxy reservoirs, frozen pressures, omitted mirror and oblique-firehose thresholds, and an artificial nu = 155 ceiling.",
+    "The audited 8,192-row benchmark uses a synthetic exogenous Gaussian (strain, log B) process with zero back-reaction from pressure anisotropy, decoupled proxy reservoirs, frozen pressures, omitted mirror and oblique-firehose thresholds, and an artificial nu = 155 ceiling; Theorem 1's partition envelopes are conditional on those proxy assumptions and are not unconditional bounds on physical Q_i/Q_e.",
     "Common-random-number seeding ties all 8 cases to identical magnetic-field paths; empirical statistics are paired rather than independent.",
     "Evaluating Gorbunov et al. (2025) Eq. (8) with nonrelativistic rho_i/rho_e at beta_e = 100 extrapolates outside its simulated semirelativistic regime."
   ],
@@ -121,7 +126,9 @@
     "https://doi.org/10.1103/PhysRevX.10.041050",
     "https://arxiv.org/abs/2004.04922",
     "https://doi.org/10.1086/520800",
-    "https://arxiv.org/abs/astro-ph/0703572"
+    "https://arxiv.org/abs/astro-ph/0703572",
+    "https://doi.org/10.3847/1538-4357/ac8a94",
+    "https://arxiv.org/abs/2206.07061"
   ],
   "files": [
     "README.md",

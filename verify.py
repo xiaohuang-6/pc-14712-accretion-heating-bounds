@@ -2,9 +2,15 @@
 """Independent verifier for PC-014712 (partial result).
 
 Verifies:
-  1. Theorem 1: Non-double-counting multi-channel energy-budget identities,
-     anisotropic stress sign check (Gorbunov et al. 2025, Eq. (6) text),
-     double-counting distortion bound, and certified partition envelopes.
+  1. Theorem 1: Exact 2D shearing-coordinate EM + full kinetic particle stress
+     balance (Bacchini et al. 2022, Appendix C) including electric shear stress
+     E_xy = -E_x E_y / (4 pi) and agyrotropic/relativistic kinetic stress, its
+     magnetic-stress/gyrotropic reduction, anisotropic stress sign check
+     (Gorbunov et al. 2025, Eq. (6) text), exact un-filtered second peculiar
+     moment (no D_kin term), overlap identity allowing vanishing box-averaged
+     Delta_ov, sharp double-counting bounds for both a once-duplicated subset
+     (w(1-w)/(1+w), max 3 - 2*sqrt(2) at w = sqrt(2) - 1) and independently
+     added contamination (w/(1+w)), and conditional proxy-model envelopes.
   2. Theorem 2: Exact backward-Euler free-energy & numerical-dissipation
      identity, linearized-vs-full CGL coefficient, and bi-Maxwellian entropy
      correction factor g(x) = 1 / ((1 - 2x/3)(1 + x/3)) with exact global
@@ -223,17 +229,50 @@ def arb_exact_union_enclosure(lo_f: Fraction, hi_f: Fraction, sig: int = 8) -> t
 # ---------------------------------------------------------------------------
 
 def theorem1_check(case_means: dict[int, dict[str, float]]) -> dict:
-    print("=== Theorem 1: Non-Double-Counting Budget & Stress Sign ===")
+    print("=== Theorem 1: Shearing-Box Balance, Overlap, Double-Counting & Conditional Envelopes ===")
+    # 1. Exact 2D shearing-coordinate EM + full kinetic particle stress balance
+    # (Bacchini et al. 2022, arXiv:2206.07061v1, Appendix C, Eqs. (C1)-(C3) & (C7)-(C10)).
+    # Verify exact cancellation of E.J and inclusion of electric shear stress
+    # E_xy = -E_x E_y / (4 pi) and full kinetic particle stress Pi_xy^kin = m u_x u_y / gamma.
+    s_omega = Fraction(3, 2)
+    inv_4pi = Fraction(1, 7)  # symbolic positive stand-in for 1/(4 pi) in exact rational check
+    Bx, By, Bz = Fraction(3, 5), Fraction(-4, 5), Fraction(1, 2)
+    Ex, Ey, Ez = Fraction(2, 3), Fraction(-1, 4), Fraction(1, 5)
+    m_i, m_e = Fraction(10, 1), Fraction(1, 1)
+    ux_i, uy_i, uz_i, gam_i = Fraction(1, 2), Fraction(2, 3), Fraction(-1, 3), Fraction(5, 4)
+    ux_e, uy_e, uz_e, gam_e = Fraction(-3, 5), Fraction(1, 4), Fraction(2, 5), Fraction(3, 2)
+    q_i, q_e = Fraction(1, 1), Fraction(-1, 1)
+    # Current J = sum_s q_s u_s / gamma_s
+    Jx = q_i * ux_i / gam_i + q_e * ux_e / gam_e
+    Jy = q_i * uy_i / gam_i + q_e * uy_e / gam_e
+    Jz = q_i * uz_i / gam_i + q_e * uz_e / gam_e
+    e_dot_j = Ex * Jx + Ey * Jy + Ez * Jz
+    # Local source rates (omitting zero-average curl/flux divergences):
+    d_mag_dt = -s_omega * inv_4pi * Bx * By
+    d_elec_dt = -e_dot_j - s_omega * inv_4pi * Ex * Ey
+    d_kin_i_dt = q_i * (Ex * ux_i + Ey * uy_i + Ez * uz_i) / gam_i + s_omega * m_i * ux_i * uy_i / gam_i
+    d_kin_e_dt = q_e * (Ex * ux_e + Ey * uy_e + Ez * uz_e) / gam_e + s_omega * m_e * ux_e * uy_e / gam_e
+    m_xy_sym = -inv_4pi * Bx * By
+    e_xy_sym = -inv_4pi * Ex * Ey
+    pi_kin_xy = m_i * ux_i * uy_i / gam_i + m_e * ux_e * uy_e / gam_e
+    assert e_xy_sym != 0
+    assert d_mag_dt + d_elec_dt + d_kin_i_dt + d_kin_e_dt == s_omega * (m_xy_sym + e_xy_sym + pi_kin_xy)
+    # Confirm omitting E_xy leaves an exact nonzero discrepancy when E_x E_y != 0.
+    assert d_mag_dt + d_elec_dt + d_kin_i_dt + d_kin_e_dt != s_omega * (m_xy_sym + pi_kin_xy)
+    # Confirm relativistic gamma^-1 factor changes Pi_xy^kin relative to naive m u_x u_y.
+    assert pi_kin_xy != m_i * ux_i * uy_i + m_e * ux_e * uy_e
+    print("  Exact EM + kinetic balance (incl. E_xy, E.J cancel, gamma^-1): [VERIFIED]")
+
     # Concrete rational counterexample proving sign typo in Gorbunov et al. (2025),
-    # arXiv:2410.02872v2, text below Eq. (6):
+    # arXiv:2410.02872v2, text below Eq. (6), for the gyrotropic anisotropic stress A_xy:
     # Written: A_xy = -(p_par - p_perp) b_x b_y
     # True:    A_xy = +(p_par - p_perp) b_x b_y = -(p_perp - p_par) b_x b_y
     p_perp = Fraction(2, 1)
     p_par = Fraction(1, 1)
+    bx, by, bz = Fraction(3, 5), Fraction(-4, 5), Fraction(0, 1)  # |b|^2 = 1 exactly
+    assert bx * bx + by * by + bz * bz == 1
+    bx_by_unit = bx * by
     bx_by = Fraction(-1, 2)  # b_x = 1/sqrt(2), b_y = -1/sqrt(2)
-    s_omega = Fraction(3, 2)
-    # Total stress tensor P + T_M has xy-component:
-    # (p_par - p_perp) b_x b_y - (B^2 / 4pi) b_x b_y
     b2_over_4pi = Fraction(1, 1)
     m_xy = -b2_over_4pi * bx_by
     a_xy_true = (p_par - p_perp) * bx_by
@@ -250,34 +289,163 @@ def theorem1_check(case_means: dict[int, dict[str, float]]) -> dict:
     assert s_omega * a_xy_typo == Fraction(-3, 4)
     # Check Kempski et al. (2019), arXiv:1901.04504v2: T_A = -<(Delta p / B^2) B_x B_y>
     assert -(delta_p) * bx_by == a_xy_true
-    # Check non-relativistic CGL contraction identity:
-    # -P : grad u = -p_perp div u - (p_par - p_perp) b b : grad u
-    #             = -p div u + Delta p * (b b : grad u - (1/3) div u)
+
+    # Full nonrelativistic pressure-tensor decomposition including symmetric traceless
+    # agyrotropic stress Pi^ag (satisfying Pi^ag : b b = 0 and tr(Pi^ag) = 0).
+    # Choose exact rational unit b = (3/5, -4/5, 0) and orthogonal e_perp = (4/5, 3/5, 0),
+    # then Pi^ag = lam * (e_perp e_perp - e_z e_z) is symmetric, traceless, and Pi^ag : b b = 0.
+    epx, epy, epz = Fraction(4, 5), Fraction(3, 5), Fraction(0, 1)
+    assert bx * epx + by * epy + bz * epz == 0 and epx * epx + epy * epy + epz * epz == 1
+    lam = Fraction(5, 7)
+    b_vec = (bx, by, bz)
+    ep_vec = (epx, epy, epz)
+    ez_vec = (Fraction(0), Fraction(0), Fraction(1))
+    pi_ag = [
+        [lam * (ep_vec[i] * ep_vec[j] - ez_vec[i] * ez_vec[j]) for j in range(3)]
+        for i in range(3)
+    ]
+    assert sum(pi_ag[i][i] for i in range(3)) == 0
+    assert sum(pi_ag[i][j] * b_vec[i] * b_vec[j] for i in range(3) for j in range(3)) == 0
+    assert all(pi_ag[i][j] == pi_ag[j][i] for i in range(3) for j in range(3))
+    # Full pressure tensor P = p_perp I - Delta p b b + Pi^ag
+    p_tensor = [
+        [p_perp * (1 if i == j else 0) - delta_p * b_vec[i] * b_vec[j] + pi_ag[i][j] for j in range(3)]
+        for i in range(3)
+    ]
+    # Nonrelativistic kinetic stress Pi^kin_xy = rho u_x u_y + P_xy = R_xy + A_xy + A^ag_xy
+    rho, ux, uy = Fraction(2, 1), Fraction(3, 10), Fraction(-1, 3)
+    r_xy = rho * ux * uy
+    a_xy_b = -delta_p * bx_by_unit
+    a_ag_xy = pi_ag[0][1]
+    assert a_ag_xy != 0
+    assert r_xy + p_tensor[0][1] == r_xy + a_xy_b + a_ag_xy
+    # Background shear grad v_s has only (0, 1) entry = -s_omega:
+    # -P : grad v_s = +s_omega * (A_xy + A^ag_xy) != s_omega * A_xy when A^ag_xy != 0.
+    grad_vs = [[Fraction(0)] * 3 for _ in range(3)]
+    grad_vs[0][1] = -s_omega
+    p_shear_work = -sum(p_tensor[i][j] * grad_vs[i][j] for i in range(3) for j in range(3))
+    assert p_shear_work == s_omega * (a_xy_b + a_ag_xy)
+    assert p_shear_work != s_omega * a_xy_b
+    # Full velocity-gradient contraction identity:
+    # -P : grad u = -p div u + Delta p * (b b : grad u - (1/3) div u) - Pi^ag : grad u
+    grad_u = [
+        [Fraction(1, 5), Fraction(2, 7), Fraction(-1, 3)],
+        [Fraction(-3, 11), Fraction(1, 4), Fraction(2, 5)],
+        [Fraction(1, 6), Fraction(-1, 9), Fraction(3, 20)],
+    ]
     p_iso = (2 * p_perp + p_par) / 3
-    div_u = Fraction(3, 5)
-    bb_grad_u = Fraction(7, 11)
-    lhs = -p_perp * div_u - (p_par - p_perp) * bb_grad_u
-    rhs = -p_iso * div_u + delta_p * (bb_grad_u - div_u / 3)
-    assert lhs == rhs
+    div_u = sum(grad_u[i][i] for i in range(3))
+    bb_grad_u = sum(b_vec[i] * b_vec[j] * grad_u[i][j] for i in range(3) for j in range(3))
+    pi_ag_grad_u = sum(pi_ag[i][j] * grad_u[i][j] for i in range(3) for j in range(3))
+    lhs = -sum(p_tensor[i][j] * grad_u[i][j] for i in range(3) for j in range(3))
+    rhs = -p_iso * div_u + delta_p * (bb_grad_u - div_u / 3) - pi_ag_grad_u
+    assert lhs == rhs and pi_ag_grad_u != 0
+    # Gyrotropic subcase (Pi^ag = 0):
+    div_u_s = Fraction(3, 5)
+    bb_grad_u_s = Fraction(7, 11)
+    assert -p_perp * div_u_s - (p_par - p_perp) * bb_grad_u_s == -p_iso * div_u_s + delta_p * (bb_grad_u_s - div_u_s / 3)
+
+    # 2. Exact un-filtered second peculiar moment (verifying why no D_kin term appears):
+    # Centered 6-point velocity stencil (sum f_k w_k = 0) with arbitrary bulk u, E, B, Omega_0.
+    u_bulk = (Fraction(1, 3), Fraction(-2, 5), Fraction(1, 7))
+    E_vec = (Fraction(2, 3), Fraction(-1, 4), Fraction(3, 5))
+    B_vec = (Fraction(-1, 2), Fraction(3, 4), Fraction(1, 5))
+    Om_vec = (Fraction(0), Fraction(0), Fraction(1, 1))
+    w_pts = [
+        (Fraction(2), Fraction(1), Fraction(-1)),
+        (Fraction(-2), Fraction(-1), Fraction(1)),
+        (Fraction(-1), Fraction(3), Fraction(1)),
+        (Fraction(1), Fraction(-3), Fraction(-1)),
+        (Fraction(1), Fraction(-1), Fraction(2)),
+        (Fraction(-1), Fraction(1), Fraction(-2)),
+    ]
+    f_wts = [Fraction(1, 3), Fraction(1, 3), Fraction(1, 5), Fraction(1, 5), Fraction(2, 7), Fraction(2, 7)]
+    def _cross(a, b):
+        return (a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0])
+    def _dot(a, b):
+        return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]
+    assert all(sum(f_wts[k] * w_pts[k][d] for k in range(6)) == 0 for d in range(3))
+    e_mom2 = sum(f_wts[k] * _dot(w_pts[k], E_vec) for k in range(6))
+    b_mom2 = sum(f_wts[k] * _dot(w_pts[k], _cross((u_bulk[0]+w_pts[k][0], u_bulk[1]+w_pts[k][1], u_bulk[2]+w_pts[k][2]), B_vec)) for k in range(6))
+    cor_mom2 = sum(f_wts[k] * _dot(w_pts[k], _cross((u_bulk[0]+w_pts[k][0], u_bulk[1]+w_pts[k][1], u_bulk[2]+w_pts[k][2]), Om_vec)) for k in range(6))
+    shear_mom2 = sum(f_wts[k] * w_pts[k][1] * s_omega * (u_bulk[0] + w_pts[k][0]) for k in range(6))
+    P_xy_disc = sum(f_wts[k] * w_pts[k][0] * w_pts[k][1] for k in range(6))
+    assert e_mom2 == 0 and b_mom2 == 0 and cor_mom2 == 0
+    assert shear_mom2 == s_omega * P_xy_disc
+
+    # Overlap identity & two-cell vanishing box-average check:
+    curl_R_par = Fraction(2, 9)
+    dlnB_dt = bb_grad_u_s - div_u_s - curl_R_par
+    assert bb_grad_u_s - div_u_s / 3 == dlnB_dt + Fraction(2, 3) * div_u_s + curl_R_par
+    # Pointwise integrand nonzero in both cells (+4/9 and -4/9), box average == 0 exactly.
+    cell_dp = (Fraction(2, 1), Fraction(-2, 1))
+    cell_term = (Fraction(2, 3) * Fraction(1, 3), Fraction(2, 3) * Fraction(1, 3))
+    assert cell_dp[0] * cell_term[0] == Fraction(4, 9) != 0
+    assert cell_dp[1] * cell_term[1] == Fraction(-4, 9) != 0
+    assert (cell_dp[0] * cell_term[0] + cell_dp[1] * cell_term[1]) / 2 == 0
+
     print("  Stress sign check: M_xy=1/2, A_xy_true=1/2 (>0), A_xy_typo=-1/2 (<0) [VERIFIED]")
     print("  Shear power match: Delta_p*(bb:grad v_s) = s*Omega*A_xy_true = 3/4 [VERIFIED]")
-    print("  CGL contraction  : -P:grad u = -p*div u + Delta_p*(bb:grad u - div u/3) [VERIFIED]")
+    print("  Agyrotropic stress & contraction: -P:grad u incl. -Pi^ag:grad u [VERIFIED]")
+    print("  Exact 2nd peculiar moment (no D_kin) & vanishing-avg overlap defect [VERIFIED]")
 
-    # Double-counting distortion bound: exact rational identity verification.
-    # For disjoint partition Q_tot = Q_a + Q_r + Q_c, double counting a power w_dbl >= 0
-    # with electron share f_d gives f_e^dbl = (f_e + w_dbl f_d) / (1 + w_dbl), so
-    # |f_e^dbl - f_e| = w_dbl |f_d - f_e| / (1 + w_dbl) <= w_dbl / (1 + w_dbl) < w_dbl.
-    # Verify sharpness at (f_e, f_d) = (0, 1).
-    for w_dbl in (Fraction(1, 10), Fraction(1, 4), Fraction(1, 2)):
+    # 3. Sharp double-counting distortion bounds:
+    # (a) Once-duplicated subset of weight 0 <= w <= 1:
+    #     f_e = (1 - w) f_rem + w f_d with f_rem, f_d in [0, 1],
+    #     so |f_e^dbl - f_e| = w(1-w)/(1+w) * |f_d - f_rem| <= w(1-w)/(1+w).
+    grid = (Fraction(0), Fraction(1, 4), Fraction(1, 2), Fraction(3, 4), Fraction(1))
+    for w in (Fraction(0), Fraction(1, 10), Fraction(1, 4), Fraction(2, 5), Fraction(1, 2), Fraction(3, 4), Fraction(1)):
+        bound_sub = w * (1 - w) / (1 + w)
+        # Sharp attainment at (f_rem, f_d) = (0, 1) => (f_e, f_d) = (w, 1)
+        # and (f_rem, f_d) = (1, 0) => (f_e, f_d) = (1 - w, 0).
+        fe1, fd1 = w, Fraction(1)
+        assert (fe1 + w * fd1) / (1 + w) - fe1 == bound_sub
+        fe2, fd2 = 1 - w, Fraction(0)
+        assert fe2 - (fe2 + w * fd2) / (1 + w) == bound_sub
+        # Check subset feasibility holds on entire (f_rem, f_d) grid and bound is respected.
+        for f_rem in grid:
+            for fd in grid:
+                fe = (1 - w) * f_rem + w * fd
+                assert 0 <= w * fd <= fe <= 1 and 0 <= w * (1 - fd) <= 1 - fe <= 1
+                fe_dbl = (fe + w * fd) / (1 + w)
+                assert abs(fe_dbl - fe) == bound_sub * abs(fd - f_rem)
+                assert abs(fe_dbl - fe) <= bound_sub
+        # For w > 0, (f_e, f_d) = (0, 1) violates subset feasibility (w*f_d > f_e),
+        # and the subset bound is strictly tighter than w/(1+w).
+        if w > 0:
+            assert w * Fraction(1) > Fraction(0)
+            assert bound_sub < w / (1 + w)
+    # Exact global maximum of w(1-w)/(1+w) on [0, 1] is 3 - 2*sqrt(2) at w = sqrt(2) - 1.
+    w_star_arb = arb(2).sqrt() - arb(1)
+    h_max_exact = arb(3) - arb(2) * arb(2).sqrt()
+    h_at_wstar = w_star_arb * (arb(1) - w_star_arb) / (arb(1) + w_star_arb)
+    assert arb_exact_endpoints(h_at_wstar - h_max_exact)[0] <= 0 <= arb_exact_endpoints(h_at_wstar - h_max_exact)[1]
+    for w_test in (Fraction(0), Fraction(1, 5), Fraction(2, 5), Fraction(1, 2), Fraction(1)):
+        wt = arb_from_frac(w_test)
+        diff_sq = h_max_exact * (arb(1) + wt) - wt * (arb(1) - wt) - (wt - w_star_arb) ** 2
+        assert arb_exact_endpoints(diff_sq)[0] <= 0 <= arb_exact_endpoints(diff_sq)[1]
+        assert not arb_neg(h_max_exact - wt * (arb(1) - wt) / (arb(1) + wt))
+    h_max_s, _, _ = fmt_outward_interval(h_max_exact, 7)
+    w_star_s, _, _ = fmt_outward_interval(w_star_arb, 7)
+
+    # (b) Independently added contamination of weight w_cont >= 0 (no subset constraint):
+    #     |f_e^cont - f_e| <= w_cont / (1 + w_cont) < w_cont (for w_cont > 0),
+    #     attained at (f_e, f_d) = (0, 1) and (1, 0).
+    for w_cont in (Fraction(0), Fraction(1, 10), Fraction(1, 4), Fraction(1, 2), Fraction(1), Fraction(2)):
         fe, fd = Fraction(0), Fraction(1)
-        fe_dbl = (fe + w_dbl * fd) / (1 + w_dbl)
-        assert abs(fe_dbl - fe) == w_dbl / (1 + w_dbl) < w_dbl
+        fe_cont = (fe + w_cont * fd) / (1 + w_cont)
+        assert abs(fe_cont - fe) == w_cont / (1 + w_cont)
+        fe_b, fd_b = Fraction(1), Fraction(0)
+        assert abs((fe_b + w_cont * fd_b) / (1 + w_cont) - fe_b) == w_cont / (1 + w_cont)
+        if w_cont > 0:
+            assert w_cont / (1 + w_cont) < w_cont
+    print(f"  Double-counting bounds: subset w(1-w)/(1+w) max {h_max_s} at w*={w_star_s}; indep w/(1+w) [VERIFIED]")
 
-    # Non-double-counting partition envelopes using PC-14712 sample means at a=1 (Te/Ti=1)
-    # and a=0..3 (both b=0 and b=1). Note: treat empirical means as exact rational inputs
-    # to the envelope formula (illustrative benchmark audit, not population CI).
+    # 4. Conditional disjoint-reservoir proxy envelopes using PC-14712 sample means at a=0..3
+    # (b=0 and b=1). Conditional on treating decoupled Q_a, Q_r, Q_c as disjoint exhaustive
+    # irreversible-heating channels with Delta_ov = 0 and using empirical sample means as inputs.
     envelopes = {}
-    print("  Disjoint-reservoir envelopes (f_e,r, f_e,c in [0,1]) at dataset sample means:")
+    print("  Conditional disjoint-reservoir proxy envelopes (f_e,r, f_e,c in [0,1]) at dataset sample means:")
     for c in range(8):
         m = case_means[c]
         qa = arb(str(m["electron_relax_loss"])) + arb(str(m["ion_relax_loss"]))
@@ -316,8 +484,8 @@ def theorem1_check(case_means: dict[int, dict[str, float]]) -> dict:
     assert envelopes["case_5"]["undetermined_majority"] is True
     assert envelopes["case_1"]["undetermined_majority"] is False
 
-    # Literature-anchored active-feedback envelope (w_a in [0.20, 0.55], w_r in [0, 0.25],
-    # w_c = 1 - w_a - w_r >= 0.20; f_e,a = mean share at a=1 ~ 0.389005;
+    # Conditional literature-anchored active-feedback proxy polytope (w_a in [0.20, 0.55],
+    # w_r in [0, 0.25], w_c = 1 - w_a - w_r >= 0.20; f_e,a = mean share at a=1 ~ 0.389005;
     # f_e,c in [1/38, 1/2] conservatively brackets Kawazura et al. (2022) at a=1
     # (1/(1+34.91) ~ 0.02785, as well as a=3's 1/(1+36.89) ~ 0.02639) and
     # Gorbunov et al. (2025) Eq. (8) (1/(1+1.841) ~ 0.352); f_e,r in [0, 1].
@@ -342,9 +510,13 @@ def theorem1_check(case_means: dict[int, dict[str, float]]) -> dict:
     assert Fraction(0) < lit_lo < Fraction(1, 2) < lit_hi < Fraction(1)
     lit_lo_s = fmt_frac_outward(lit_lo, 6)
     lit_hi_s = fmt_frac_outward(lit_hi, 6)
-    print(f"  Literature-anchored polytope (a=1, w_a in [0.20,0.55], w_r in [0,0.25], f_e,r in [0,1]):")
+    print(f"  Conditional lit.-anchored proxy polytope (a=1, w_a in [0.20,0.55], w_r in [0,0.25], f_e,r in [0,1]):")
     print(f"    f_e_min in {lit_lo_s}, f_e_max in {lit_hi_s}")
     return {
+        "em_kinetic_stress_verified": True,
+        "overlap_cancellation_verified": True,
+        "subset_dbl_max": h_max_s,
+        "subset_dbl_w_star": w_star_s,
         "stress_sign_erratum_verified": True,
         "case1_fe_range": envelopes["case_1"]["f_e_range"],
         "case5_fe_range": envelopes["case_5"]["f_e_range"],
@@ -1106,6 +1278,7 @@ def main() -> int:
         "precision_dps": ctx.dps,
         "rows_verified": audit_info["total_rows"],
         "max_qmag_ratio_err": audit_info["max_qmag_ratio_err"],
+        "theorem1_subset_dbl_max": t1["subset_dbl_max"],
         "theorem1_case5_majority_ambiguous": t1["case5_majority_ambiguous"],
         "theorem1_lit_polytope_fe_min": t1["lit_polytope_fe_min"],
         "theorem1_lit_polytope_fe_max": t1["lit_polytope_fe_max"],

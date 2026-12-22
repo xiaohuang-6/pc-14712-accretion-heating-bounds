@@ -4,11 +4,14 @@
   data/results_2.json.gz: 2048 rows, gz/raw SHA-256 OK, failed=0
   data/results_3.json.gz: 2048 rows, gz/raw SHA-256 OK, failed=0
   CRN exact invariance across 8192 rows: VERIFIED (max |Qmag(b=1)/Qmag(b=0)-4| = 1.99e-08)
-=== Theorem 1: Non-Double-Counting Budget & Stress Sign ===
+=== Theorem 1: Shearing-Box Balance, Overlap, Double-Counting & Conditional Envelopes ===
+  Exact EM + kinetic balance (incl. E_xy, E.J cancel, gamma^-1): [VERIFIED]
   Stress sign check: M_xy=1/2, A_xy_true=1/2 (>0), A_xy_typo=-1/2 (<0) [VERIFIED]
   Shear power match: Delta_p*(bb:grad v_s) = s*Omega*A_xy_true = 3/4 [VERIFIED]
-  CGL contraction  : -P:grad u = -p*div u + Delta_p*(bb:grad u - div u/3) [VERIFIED]
-  Disjoint-reservoir envelopes (f_e,r, f_e,c in [0,1]) at dataset sample means:
+  Agyrotropic stress & contraction: -P:grad u incl. -Pi^ag:grad u [VERIFIED]
+  Exact 2nd peculiar moment (no D_kin) & vanishing-avg overlap defect [VERIFIED]
+  Double-counting bounds: subset w(1-w)/(1+w) max [0.1715728, 0.1715729] at w*=[0.4142135, 0.4142136]; indep w/(1+w) [VERIFIED]
+  Conditional disjoint-reservoir proxy envelopes (f_e,r, f_e,c in [0,1]) at dataset sample means:
     case 0 (a=0, b=0): f_e in [0.426159, 0.635647], Q_i/Q_e in [0.573200, 1.34654], majority_ambig=True
     case 1 (a=1, b=0): f_e in [0.326559, 0.487087], Q_i/Q_e in [1.05302, 2.06224], majority_ambig=False
     case 2 (a=2, b=0): f_e in [0.224193, 0.334401], Q_i/Q_e in [1.99042, 3.46043], majority_ambig=False
@@ -17,7 +20,7 @@
     case 5 (a=1, b=1): f_e in [0.304093, 0.522373], Q_i/Q_e in [0.914343, 2.28847], majority_ambig=True
     case 6 (a=2, b=1): f_e in [0.213371, 0.366531], Q_i/Q_e in [1.72828, 3.68666], majority_ambig=False
     case 7 (a=3, b=1): f_e in [0.130507, 0.224186], Q_i/Q_e in [3.46058, 6.66241], majority_ambig=False
-  Literature-anchored polytope (a=1, w_a in [0.20,0.55], w_r in [0,0.25], f_e,r in [0,1]):
+  Conditional lit.-anchored proxy polytope (a=1, w_a in [0.20,0.55], w_r in [0,0.25], f_e,r in [0,1]):
     f_e_min in [0.0922746, 0.0922747], f_e_max in [0.602800, 0.602801]
 
 === Theorem 2: Discrete Dissipation & Bi-Maxwellian Entropy ===
@@ -61,4 +64,4 @@
   rep=419 (max_Qmag_and_neg_ppar): max_rel=3.03e-09, |resid_e|=1.93e-13, dF_e=+0.000115, Dnum_e=0.072315, neg_pp_i=317, thr_unph_i=2686
   rep=593 (max_We_minus_He      ): max_rel=7.27e-10, |resid_e|=7.68e-15, dF_e=+0.120119, Dnum_e=0.050444, neg_pp_i=0, thr_unph_i=251
 
-SUMMARY_JSON {"max_qmag_ratio_err": 1.9886878810382314e-08, "precision_dps": 120, "problem": "PC-014712", "rows_verified": 8192, "status": "PASS", "theorem1_case5_majority_ambiguous": true, "theorem1_lit_polytope_fe_max": "[0.602800, 0.602801]", "theorem1_lit_polytope_fe_min": "[0.0922746, 0.0922747]", "theorem2_g_min": "8/9", "theorem3_E_Qmag_b0": "[0.854013750, 0.854013751]", "theorem3_E_vis": "[4.79266917, 4.79266918]", "theorem3_v_ss": "27/133", "theorem3_z_Qmag_b0": 0.8567, "theorem3_z_vis": -0.805, "theorem4_We_clamp": "[10.700083, 10.700084]", "theorem4_clamped_floor_tau0": "[0.7235710, 0.7235711]", "theorem4_tau_star_cont": "[0.10914109, 0.10914110]", "theorem4_tau_star_disc": "[0.10921405, 0.10921406]", "theorem5_max_dissipation_resid": 3.5973307666026244e-13, "theorem5_max_replay_rel_err": 4.726963829379601e-09, "theorem5_rep419_neg_ppar_steps": 317}
+SUMMARY_JSON {"max_qmag_ratio_err": 1.9886878810382314e-08, "precision_dps": 120, "problem": "PC-014712", "rows_verified": 8192, "status": "PASS", "theorem1_case5_majority_ambiguous": true, "theorem1_lit_polytope_fe_max": "[0.602800, 0.602801]", "theorem1_lit_polytope_fe_min": "[0.0922746, 0.0922747]", "theorem1_subset_dbl_max": "[0.1715728, 0.1715729]", "theorem2_g_min": "8/9", "theorem3_E_Qmag_b0": "[0.854013750, 0.854013751]", "theorem3_E_vis": "[4.79266917, 4.79266918]", "theorem3_v_ss": "27/133", "theorem3_z_Qmag_b0": 0.8567, "theorem3_z_vis": -0.805, "theorem4_We_clamp": "[10.700083, 10.700084]", "theorem4_clamped_floor_tau0": "[0.7235710, 0.7235711]", "theorem4_tau_star_cont": "[0.10914109, 0.10914110]", "theorem4_tau_star_disc": "[0.10921405, 0.10921406]", "theorem5_max_dissipation_resid": 3.5973307666026244e-13, "theorem5_max_replay_rel_err": 4.726963829379601e-09, "theorem5_rep419_neg_ppar_steps": 317}
